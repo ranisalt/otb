@@ -17,7 +17,7 @@ run_target('format',
     ]
 )
 
-example = executable('example', 'example.cpp',
+example = executable('otb-to-xml', 'otb-to-xml.cpp',
     dependencies : [common_dep],
     link_with : [otb, xml],
     cpp_args : ['-Wconversion', '-Weffc++', '-Wnon-virtual-dtor']
