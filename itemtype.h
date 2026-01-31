@@ -138,8 +138,8 @@ private:
 struct Item {
   explicit Item(const ItemType *type) : type{type}, charges{type->charges()} {}
 
-  Item(const Item&) = default;
-  Item& operator=(const Item&) = default;
+  Item(const Item &) = default;
+  Item &operator=(const Item &) = default;
 
   void subtype(uint8_t value) {
     if (type->is_fluid_container() or type->is_splash()) {

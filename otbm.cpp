@@ -1,27 +1,10 @@
 #include "otbm.h"
 #include "stream.h"
 
-#include <fmt/format.h>
+#include <format>
+#include <iostream>
 #include <optional>
 #include <stdexcept>
-
-template <> struct fmt::formatter<otbm::Coords> {
-  static constexpr auto parse(format_parse_context &ctx) {
-    // Parse the presentation format and store it in the formatter:
-    auto it = ctx.begin();
-    auto end = ctx.end();
-
-    // Check if reached the end of the range:
-    if (it != end && *it != '}') {
-      throw format_error("invalid format");
-    }
-
-    // Return an iterator past the end of the parsed range:
-    return it;
-  }
-
-  template <typename FormatContext> auto format(const otbm::Coords &c, FormatContext &ctx) { return format_to(ctx.out(), "({:d}, {:d}, {:d})", c.x, c.y, c.z); }
-};
 
 namespace otbm {
 
@@ -225,7 +208,7 @@ auto parse_map_attributes(const otb::node &node) {
     }
 
     default:
-      throw std::invalid_argument(fmt::format("Unknown map attribute {:d}\n", attr));
+      throw std::invalid_argument(std::format("Unknown map attribute {:d}\n", attr));
     }
   }
 
@@ -247,7 +230,7 @@ template <class T> void parse_tile_area(const otb::node &node, const otbi::Items
   auto node_begin = node.props_begin;
   auto area_coords = read_coords(node_begin, node.props_end);
 
-  tsl::robin_map<uint32_t, House> houses;
+  std::unordered_map<uint32_t, House> houses;
   std::optional<Tile> tile;
   std::optional<otb::Item> ground_item;
   for (const auto &tile_node : node.children) {
@@ -255,7 +238,7 @@ template <class T> void parse_tile_area(const otb::node &node, const otbi::Items
     ground_item.reset();
 
     if (tile_node.type != NODETYPE_TILE and tile_node.type != NODETYPE_HOUSETILE) {
-      throw std::invalid_argument(fmt::format("Unknown tile node: {:d}", tile_node.type));
+      throw std::invalid_argument(std::format("Unknown tile node: {:d}", tile_node.type));
     }
 
     auto tile_begin = tile_node.props_begin;
@@ -297,7 +280,7 @@ template <class T> void parse_tile_area(const otb::node &node, const otbi::Items
         auto item = otb::Item{&type};
 
         if (house_id != 0 and type.moveable()) {
-          fmt::print("[Warning] Moveable item with ID {:d} in house {:d} @ {}.\n", id, house_id, Coords{x, y, z});
+          std::println(std::cerr, "[Warning] Moveable item with ID {:d} in house {:d} @ {}.", id, house_id, Coords{x, y, z});
           break;
         }
 
@@ -314,13 +297,13 @@ template <class T> void parse_tile_area(const otb::node &node, const otbi::Items
       }
 
       default:
-        throw std::invalid_argument(fmt::format("Unknown tile attribute {:d} @ {}", attr, Coords{x, y, z}));
+        throw std::invalid_argument(std::format("Unknown tile attribute {:d} @ {}", attr, Coords{x, y, z}));
       }
     }
 
     for (const auto &item_node : tile_node.children) {
       if (item_node.type != NODETYPE_ITEM) {
-        throw std::invalid_argument(fmt::format("Unknown node type: {:d}", item_node.type));
+        throw std::invalid_argument(std::format("Unknown node type: {:d}", item_node.type));
       }
 
       auto item_begin = item_node.props_begin;
@@ -495,7 +478,7 @@ template <class T> void parse_tile_area(const otb::node &node, const otbi::Items
 
         default:
           std::vector<unsigned> bytes(item_node.props_begin, item_node.props_end);
-          fmt::print("[Warning] Unknown item attribute: {:d} ({:s} @ {}, bytes: {})\n", attr, type.name(), Coords{x, y, z}, fmt::join(bytes, " "));
+          std::println(std::cerr, "[Warning] Unknown item attribute: {:d} ({:s} @ {}, bytes: {})\n", attr, type.name(), Coords{x, y, z}, fmt::join(bytes, " "));
           break;
         }
       }
@@ -508,7 +491,7 @@ template <class T> void parse_tile_area(const otb::node &node, const otbi::Items
 template <class T> void parse_towns(const otb::node &node, T &&callback) {
   for (const auto &town_node : node.children) {
     if (town_node.type != NODETYPE_TOWN) {
-      throw std::invalid_argument(fmt::format("Unknown town node: {:d}", town_node.type));
+      throw std::invalid_argument(std::format("Unknown town node: {:d}", town_node.type));
     }
 
     auto first = town_node.props_begin;
@@ -525,7 +508,7 @@ template <class T> void parse_towns(const otb::node &node, T &&callback) {
 template <class T> void parse_waypoints(const otb::node &node, T &&callback) {
   for (const auto &waypoint_node : node.children) {
     if (waypoint_node.type != NODETYPE_WAYPOINT) {
-      throw std::invalid_argument(fmt::format("Unknown waypoint node: {:d}", waypoint_node.type));
+      throw std::invalid_argument(std::format("Unknown waypoint node: {:d}", waypoint_node.type));
     }
 
     auto first = waypoint_node.props_begin;
@@ -557,7 +540,7 @@ Map load(std::string_view filename, const otbi::Items &items) {
 
   auto width = read<uint16_t>(first, last);
   auto height = read<uint16_t>(first, last);
-  fmt::print("> Map size: {:d}x{:d}.\n", width, height);
+  std::println(std::cerr, "> Map size: {:d}x{:d}.\n", width, height);
 
   if (loader.children().size() != 1 or loader.children().front().type != NODETYPE_MAP_DATA) {
     throw std::invalid_argument("Could not read data node.");
@@ -565,7 +548,7 @@ Map load(std::string_view filename, const otbi::Items &items) {
 
   auto map_node = loader.children().front();
   auto attributes = parse_map_attributes(map_node);
-  fmt::print(">> Description: '{:s}'\n>> Houses: '{:s}'\n>> Spawns: '{:s}'\n", attributes.description, attributes.houses, attributes.spawns);
+  std::println(std::cerr, ">> Description: '{:s}'\n>> Houses: '{:s}'\n>> Spawns: '{:s}'\n", attributes.description, attributes.houses, attributes.spawns);
 
   Tiles tiles;
   Towns towns;
@@ -576,20 +559,20 @@ Map load(std::string_view filename, const otbi::Items &items) {
       parse_tile_area(node, items, [&](Coords &&coords, Tile &&tile) { tiles.emplace(coords, std::move(tile)); });
     } else if (node.type == NODETYPE_TOWNS) {
       parse_towns(node, [&](uint32_t id, Town &&town) {
-        fmt::print(">>> Town {:d} ({:s} @ {})\n", id, town.name, town.temple);
+        std::println(std::cerr, ">>> Town {:d} ({:s} @ {})\n", id, town.name, town.temple);
         towns.insert_or_assign(id, std::move(town));
       });
     } else if (node.type == NODETYPE_WAYPOINTS and version > 1) {
       parse_waypoints(node, [&](std::string &&name, Coords &&coords) {
-        fmt::print(">>> Waypoint {:s}: {}.\n", name, coords);
+        std::println(std::cerr, ">>> Waypoint {:s}: {}.\n", name, coords);
         waypoints.insert_or_assign(std::move(name), coords);
       });
     } else {
-      throw std::invalid_argument(fmt::format("Unknown map node: {:d}", node.type));
+      throw std::invalid_argument(std::format("Unknown map node: {:d}", node.type));
     }
   }
 
-  fmt::print("Loaded {:d} map tiles.\n", tiles.size());
+  std::println(std::cerr, "Loaded {:d} map tiles.\n", tiles.size());
   return {std::move(tiles), std::move(towns), std::move(waypoints)};
 }
 

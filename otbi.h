@@ -4,11 +4,11 @@
 
 #include <cstdint>
 #include <string>
-#include <tsl/robin_map.h>
+#include <unordered_map>
 
 namespace otbi {
 
-using Items = tsl::robin_map<uint16_t, otb::ItemType>;
+using Items = std::unordered_map<uint16_t, otb::ItemType>;
 
 Items load(std::string_view filename);
 

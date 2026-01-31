@@ -2,7 +2,8 @@
 #include "itemtype.h"
 #include "stream.h"
 
-#include <fmt/format.h>
+#include <format>
+#include <iostream>
 
 namespace otbi {
 
@@ -75,7 +76,7 @@ auto type_from_group(otb::item_group group) {
     return item_type::NONE;
 
   default:
-    throw std::invalid_argument(fmt::format("Invalid item group: {:d}", group));
+    throw std::invalid_argument(std::format("Invalid item group: {:d}", group));
   }
 }
 
@@ -84,7 +85,7 @@ auto read_version(otb::iterator &first, const otb::iterator &last) {
 
   auto length = read<uint16_t>(first, last);
   if (length != VERSION_INFO_SIZE) {
-    throw std::invalid_argument(fmt::format("Invalid data length for version info: expected 140, got {:d}", length));
+    throw std::invalid_argument(std::format("Invalid data length for version info: expected 140, got {:d}", length));
   }
 
   auto major = read<uint32_t>(first, last);
@@ -110,7 +111,7 @@ Items load(std::string_view filename) {
   }
 
   if (major == std::numeric_limits<uint32_t>::max()) {
-    fmt::print("[Warning] items.otb using generic client version.\n");
+    std::println(std::cerr, "[Warning] items.otb using generic client version.");
   } else if (major != 3) {
     throw std::invalid_argument("Old version detected, a newer version of items.otb is required.");
   } else if (minor < CLIENT_VERSION_1098) {
@@ -147,7 +148,7 @@ Items load(std::string_view filename) {
       switch (attr) {
       case ITEM_ATTR_SERVERID:
         if (length != sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid server ID attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid server ID attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
         }
 
         static constexpr auto ID_RESERVED = 30000;
@@ -160,7 +161,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_CLIENTID:
         if (length != sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid client ID attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid client ID attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
         }
 
         client_id = read<uint16_t>(node_begin, node_end);
@@ -168,7 +169,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_NAME: {
         if (length >= MAX_TEXT_LENGTH) {
-          fmt::print("[Warning] Unexpected item name length: {:d}", length);
+          std::println(std::cerr, "[Warning] Unexpected item name length: {:d}", length);
         }
 
         name = read_string(node_begin, node_end, length);
@@ -177,7 +178,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_DESCR: {
         if (length >= MAX_TEXT_LENGTH) {
-          fmt::print("[Warning] Unexpected item description length: {:d}", length);
+          std::println(std::cerr, "[Warning] Unexpected item description length: {:d}", length);
         }
 
         description = read_string(node_begin, node_end, length);
@@ -186,7 +187,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_SPEED:
         if (length != sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid speed attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid speed attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
         }
 
         speed = read<uint16_t>(node_begin, node_end);
@@ -194,7 +195,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_MAXITEMS:
         if (length != sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid max. items attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid max. items attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
         }
 
         max_items = read<uint16_t>(node_begin, node_end);
@@ -202,7 +203,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_WEIGHT:
         if (length != sizeof(double)) {
-          throw std::invalid_argument(fmt::format("Invalid weight attribute length: expected {:d}, got {:d}", sizeof(double), length));
+          throw std::invalid_argument(std::format("Invalid weight attribute length: expected {:d}, got {:d}", sizeof(double), length));
         }
 
         weight = read<double>(node_begin, node_end);
@@ -210,7 +211,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_ROTATETO:
         if (length != sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid rotate to attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid rotate to attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
         }
 
         rotate_to = read<uint16_t>(node_begin, node_end);
@@ -218,7 +219,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_LIGHT2:
         if (length != 2 * sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid light2 attribute length: expected {:d}, got {:d}", 2 * sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid light2 attribute length: expected {:d}, got {:d}", 2 * sizeof(uint16_t), length));
         }
 
         light_level = read<uint16_t>(node_begin, node_end);
@@ -227,7 +228,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_TOPORDER:
         if (length != sizeof(uint8_t)) {
-          throw std::invalid_argument(fmt::format("Invalid top order attribute length: expected {:d}, got {:d}", sizeof(uint8_t), length));
+          throw std::invalid_argument(std::format("Invalid top order attribute length: expected {:d}, got {:d}", sizeof(uint8_t), length));
         }
 
         always_on_top_order = read<uint8_t>(node_begin, node_end);
@@ -235,7 +236,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_WRITEABLE3:
         if (length != 2 * sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid writeable3 attribute length: expected {:d}, got {:d}", 2 * sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid writeable3 attribute length: expected {:d}, got {:d}", 2 * sizeof(uint16_t), length));
         }
 
         read_only_id = read<uint16_t>(node_begin, node_end);
@@ -244,7 +245,7 @@ Items load(std::string_view filename) {
 
       case ITEM_ATTR_WAREID:
         if (length != sizeof(uint16_t)) {
-          throw std::invalid_argument(fmt::format("Invalid ware ID attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
+          throw std::invalid_argument(std::format("Invalid ware ID attribute length: expected {:d}, got {:d}", sizeof(uint16_t), length));
         }
 
         ware_id = read<uint16_t>(node_begin, node_end);
@@ -259,7 +260,7 @@ Items load(std::string_view filename) {
         break;
 
       default:
-        fmt::print("[Warning] Unknown attribute {:d} length {:d} sid {:d} cid {:d}\n", attr, length, server_id, client_id);
+        std::println(std::cerr, "[Warning] Unknown attribute {:d} length {:d} sid {:d} cid {:d}", attr, length, server_id, client_id);
         // skip unknown attributes
         skip(node_begin, node_end, length);
         break;

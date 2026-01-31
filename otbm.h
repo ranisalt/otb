@@ -5,7 +5,7 @@
 #include "otbi.h"
 
 #include <cstdint>
-#include <tsl/robin_map.h>
+#include <unordered_map>
 #include <utility>
 
 namespace otbm {
@@ -61,9 +61,9 @@ struct Town {
   Coords temple;
 };
 
-using Tiles = tsl::robin_map<Coords, Tile>;
-using Towns = tsl::robin_map<uint32_t, Town>;
-using Waypoints = tsl::robin_map<std::string, Coords>;
+using Tiles = std::unordered_map<Coords, Tile>;
+using Towns = std::unordered_map<uint32_t, Town>;
+using Waypoints = std::unordered_map<std::string, Coords>;
 
 class Map {
 public:
